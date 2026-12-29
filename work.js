@@ -33,12 +33,19 @@
       $('line').style.setProperty('--at', i / (STEPS.length - 1)); $('sheet').innerHTML = draw(); $('note').innerHTML = `<h3>${title}</h3><p>${text}</p><p class="who">${{ AI: 'Handled by AI', ERP: 'Handled with the ERP', Person: 'Decided by a person' }[who]}</p>`;
       const l = $('line'), b = items[i]; if (l.scrollWidth > l.clientWidth) l.scrollTo({ left: b.offsetLeft - l.clientWidth / 2 + b.offsetWidth / 2, behavior: calm ? 'auto' : 'smooth' });
     };
+    // On phones the card keeps the height of its tallest step, so the page below never jumps
+    const steady = () => {
+      const a = $('sheet'), b = $('note'); a.style.minHeight = b.style.minHeight = ''; if (innerWidth > 820 || !a.offsetWidth) return;
+      let ha = 0, hb = 0; STEPS.forEach(([, title, text, , draw]) => { a.innerHTML = draw(); b.innerHTML = `<h3>${title}</h3><p>${text}</p><p class="who">.</p>`; ha = Math.max(ha, a.offsetHeight); hb = Math.max(hb, b.offsetHeight); });
+      a.style.minHeight = ha + 'px'; b.style.minHeight = hb + 'px'; show(at);
+    };
     const state = v => { playing = v; $('run').textContent = v ? 'Pause' : at === STEPS.length - 1 ? 'Run again' : 'Run'; };
     group('channels', CHANNELS, () => channel, v => channel = v); group('erps', ERPS, () => erp, v => erp = v);
     $('line').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { show(+b.id.slice(5)); state(false); } });
     $('run').addEventListener('click', () => { if (!playing && at === STEPS.length - 1) { approved = false; show(0); } state(!playing); });
     $('sheet').addEventListener('click', e => { if (e.target.id !== 'approve') return; approved = true; show(3); clock = 2300; state(true); });
-    show(0); state(playing);
+    show(0); state(playing); steady();
+    let wide = innerWidth; const again = () => { if (innerWidth !== wide) { wide = innerWidth; steady(); } }; addEventListener('resize', again); addEventListener('view', steady); document.fonts?.ready.then(steady);
     whileSeen($('demo'), dt => {
       if (!playing) return; clock += dt;
       if (at === 3 && !approved) { if (clock > 4200) { approved = true; show(3); clock = 1900; } return; }

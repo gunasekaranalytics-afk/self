@@ -100,7 +100,7 @@ const SKILLS = [
   const head = () => bar.classList.toggle('on', scrollY > innerHeight - 90); addEventListener('scroll', head, { passive: true }); head();
   const open = v => { links.classList.toggle('open', v); $('menu').setAttribute('aria-expanded', v); $('menu').textContent = v ? 'Close' : 'Menu'; };
   $('menu').addEventListener('click', () => open(!links.classList.contains('open')));
-  links.addEventListener('click', () => open(false)); addEventListener('keydown', e => e.key === 'Escape' && open(false));
+  links.addEventListener('click', () => open(false)); document.addEventListener('click', e => { if (!bar.contains(e.target)) open(false); }); addEventListener('keydown', e => e.key === 'Escape' && open(false));
   const inView = new Set(), parts = [...document.querySelectorAll('main>section')];
   const spy = new IntersectionObserver(es => { es.forEach(e => inView[e.isIntersecting ? 'add' : 'delete'](e.target)); const at = parts.find(s => inView.has(s)); if (at) for (const a of links.children) a.classList.toggle('now', a.hash === '#' + at.id && at.id !== 'home'); }, { rootMargin: '-40% 0px -55%' });
   parts.forEach(s => spy.observe(s));
@@ -112,7 +112,8 @@ const SKILLS = [
     const page = id === 'research-page' || el?.classList.contains('r') ? 'research' : id === 'contact' ? was : 'work';
     if (page !== was) { document.body.className = page; dispatchEvent(new Event('view')); }
     document.title = page === 'research' ? 'Research | Gunasekar Kumarasamy' : 'Gunasekar Kumarasamy portfolio';
-    scrollTo({ top: !el || id === 'home' ? 0 : scrollY + el.getBoundingClientRect().top - 67, behavior: first || calm || page !== was ? 'instant' : 'smooth' });
+    const top = !el || id === 'home' ? 0 : scrollY + el.getBoundingClientRect().top - 67, far = innerWidth <= 820 && Math.abs(top - scrollY) > innerHeight * 2;
+    scrollTo({ top, behavior: first || calm || far || page !== was ? 'instant' : 'smooth' });
   };
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); if (location.hash !== a.hash) history.pushState(null, '', a.hash); goTo(); });
   addEventListener('popstate', () => goTo(true));

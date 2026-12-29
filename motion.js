@@ -9,9 +9,9 @@
     new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was) { last = performance.now(); requestAnimationFrame(f); } }).observe(el);
   };
   // Horizontal drag for mouse and touch. A drag never counts as a click on a link.
-  const drag = (el, move, end = () => {}) => {
+  const drag = (el, move, end = () => {}, skip = () => false) => {
     let id = null, x = 0, sum = 0, live = false, swallow = false;
-    el.addEventListener('pointerdown', e => { if (e.button) return; id = e.pointerId; x = e.clientX; sum = 0; live = swallow = false; });
+    el.addEventListener('pointerdown', e => { if (e.button || skip(e)) return; id = e.pointerId; x = e.clientX; sum = 0; live = swallow = false; });
     el.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const d = e.clientX - x; x = e.clientX; sum += d; if (!live && Math.abs(sum) > 6) { live = swallow = true; el.setPointerCapture(id); el.classList.add('held'); } if (live) move(d); });
     const up = e => { if (e.pointerId !== id) return; id = null; if (live) end(); live = false; el.classList.remove('held'); setTimeout(() => swallow = false); };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
@@ -38,7 +38,7 @@
     view.addEventListener('scroll', () => { if (pinned) view.scrollLeft = 0; else paint(want()); }, { passive: true });
     view.addEventListener('focusin', e => { if (!pinned || !e.target.matches(':focus-visible')) return; view.scrollLeft = 0; const r = e.target.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth) go(clamp((r.left + now * max - innerWidth * .3) / max)); });
     view.addEventListener('wheel', e => { if (pinned && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); scrollBy({ top: e.deltaX, behavior: 'instant' }); } }, { passive: false });
-    drag(view, d => { if (pinned) scrollBy({ top: -d * 1.15, behavior: 'instant' }); else view.scrollLeft -= d; });
+    drag(view, d => { if (pinned) scrollBy({ top: -d * 1.15, behavior: 'instant' }); else view.scrollLeft -= d; }, undefined, e => !pinned && e.pointerType !== 'mouse'); // a finger scrolls the row natively
     if (!calm) whileSeen(sec, dt => { if (!pinned) return; const w = want(), n = now + (w - now) * (1 - Math.exp(-dt / 80)); if (Math.abs(w - now) > .00005) paint(Math.abs(w - n) < .0002 ? w : n); });
     size(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(size, 120); }); addEventListener('view', size); document.fonts?.ready.then(size);
     return { go };
