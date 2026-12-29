@@ -1,4 +1,5 @@
 :root{color-scheme:light;--plum:#42194f;--ink:#271230;--coral:#f2604a;--red:#cf3d29;--glass:#cfe6e4;--lilac:#ecdff2;--blush:#fbdcd3;--white:#fff;--bar:68px}
+body{--hero:var(--glass)}body.research{--hero:#dac8ea}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:var(--bar)}
 body{margin:0;background:var(--white);color:var(--ink);font:400 17px/1.6 "Albert Sans","Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -12,7 +13,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .blush{background:var(--blush)}
 
 /* Header */
-#bar{position:fixed;inset:0 0 auto;z-index:20;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 max(4vw,18px);background:var(--glass);transition:background .3s}
+#bar{position:fixed;inset:0 0 auto;z-index:20;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 max(4vw,18px);background:var(--hero);transition:background .3s}
 #bar.on{background:var(--white);box-shadow:0 1px 0 #42194f26}
 .logo{display:flex;align-items:center;height:48px}
 .logo svg{height:32px;width:64px}
@@ -23,7 +24,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #menu{display:none;font-weight:700;min-height:44px;padding:0 4px}
 
 /* Hero */
-#home{position:relative;height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column;background:var(--glass);overflow:hidden}
+#home{position:relative;height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column;background:var(--hero);overflow:hidden}
 .stage{position:relative;flex:1;min-height:0;--s:min(44vh,22vw)}
 symbol{overflow:visible}
 .letter{position:absolute;width:var(--s);height:var(--s);top:calc(var(--bar) + 4vh);translate:calc(var(--px,0)*-10px) calc(var(--py,0)*-6px)}

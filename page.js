@@ -111,6 +111,7 @@ const SKILLS = [
     const id = location.hash.slice(1), el = $(id), was = document.body.className;
     const page = id === 'research-page' || el?.classList.contains('r') ? 'research' : id === 'contact' ? was : 'work';
     if (page !== was) { document.body.className = page; dispatchEvent(new Event('view')); }
+    document.title = page === 'research' ? 'Research | Gunasekar Kumarasamy' : 'Gunasekar Kumarasamy portfolio';
     scrollTo({ top: !el || id === 'home' ? 0 : scrollY + el.getBoundingClientRect().top - 67, behavior: first || calm || page !== was ? 'instant' : 'smooth' });
   };
   document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); if (location.hash !== a.hash) history.pushState(null, '', a.hash); goTo(); });
