@@ -17,8 +17,8 @@ const SKILLS = [
   const DRAW = [
     ['chat', FIG.chat(), 'left:2%;top:15%', '8.6vw', 16], ['editor', FIG.editor(), 'left:2.2%;bottom:7%', '17.5vw', 10], ['scan', FIG.scan(), 'left:22.6%;bottom:7.5%', '6vw', 14],
     ['chip', FIG.chip(), 'right:1.6%;top:14%', '9vw', 18], ['systems', FIG.erp(), 'right:12%;bottom:8%', '14vw', 10], ['growth', FIG.growth(), 'right:1.6%;bottom:8%', '9vw', 14],
-    ['tag t-ai', '<i></i>AI agents', 'left:34.6%;top:17%', '', 24], ['tag t-erp', '<i></i>Tally + ERP', 'left:57.6%;top:17%', '', 24],
-    ['m p-chip', FIG.chip(), '', '', 6], ['m p-scan', FIG.scan(), '', '', 6], ['m tag p-ai', '<i></i>AI agents', '', '', 6], ['m tag p-erp', '<i></i>Tally + ERP', '', '', 6]
+    ['tag t-ai', '<i></i>AI agents', 'left:34.6%;top:17%', '', 24], ['tag t-erp', '<i></i>ERP systems', 'left:57.6%;top:17%', '', 24],
+    ['m p-chip', FIG.chip(), '', '', 6], ['m p-scan', FIG.scan(), '', '', 6], ['m tag p-ai', '<i></i>AI agents', '', '', 6], ['m tag p-erp', '<i></i>ERP systems', '', '', 6]
   ];
   const SCIENCE = [
     [FIG.crystal(), 'left:2.4%;top:16%', '8.4vw', 22, 0], [FIG.cell(), 'left:3.6%;bottom:9%', '9vw', 14, 0],
@@ -77,7 +77,7 @@ const SKILLS = [
     const card = p => `<a class="paper k-${p.k}" href="${esc(doi(p.doi))}"><b>${esc(p.t)}</b><span>${esc(p.j)}, ${p.y}</span><span class="cite"><strong>${p.c}</strong> citation${p.c === 1 ? '' : 's'}<em>${p.r}</em></span></a>`;
     const rows = topic === 'All' ? [L.filter((_, i) => i % 2 === 0), L.filter((_, i) => i % 2)] : [L];
     $('belts').innerHTML = rows.map(r => `<div class="belt"><div class="run"><div class="set">${r.map(card).join('')}</div></div></div>`).join(''); dispatchEvent(new Event('papers'));
-    $('pubs').innerHTML = years.map(y => `<div class="year"><h3>${y}</h3><ol>${L.filter(p => p.y === y).map(p => `<li><div><a href="${esc(doi(p.doi))}">${esc(p.t)}</a><p>${esc(p.j)}. ${p.r}.</p></div><span><b>${p.c}</b>citation${p.c === 1 ? '' : 's'}</span></li>`).join('')}</ol></div>`).join('');
+    $('pubs').innerHTML = years.map(y => `<div class="year"><h3>${y}</h3><ol>${L.filter(p => p.y === y).map(p => `<li><div><a href="${esc(doi(p.doi))}">${esc(p.t)}</a><p>${esc(p.j)}. ${p.r}.</p><p class="by">${esc(p.a).replace('Gunasekar Kumarasamy', '<b>Gunasekar Kumarasamy</b>')}</p></div><span><b>${p.c}</b>citation${p.c === 1 ? '' : 's'}</span></li>`).join('')}</ol></div>`).join('');
   };
   $('filter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; topic = b.id.slice(2); for (const x of $('filter').children) x.setAttribute('aria-pressed', x === b); list(); });
   list();

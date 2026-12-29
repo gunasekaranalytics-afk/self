@@ -368,6 +368,8 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);cursor
 .year p{font-size:16px;margin-top:3px;color:#5b4463}
 .year li>span{text-align:end;font-size:15px;color:#5b4463;line-height:1.3}
 .year li>span b{display:block;font-size:22px;color:var(--ink)}
+#gate{margin:56px 0 58px;align-items:start}#gate .nums{grid-template-columns:repeat(2,auto);justify-content:start;gap:26px 60px;margin:22px 0 0}
+.year .by{font-size:15px;line-height:1.45}
 details{margin-top:34px;background:var(--lilac);border-radius:8px;padding:4px 24px}
 summary{font-weight:750;font-size:20px;padding:15px 0;cursor:pointer}
 #talklist{padding-bottom:18px}
