@@ -40,16 +40,16 @@ const SKILLS = [
   };
   addEventListener('view', wire);
 
-  /* ---------- Products he has built ---------- */
+  /* ---------- Products built ---------- */
   $('built').innerHTML = [
     ['Accounts payable platform', FIG.scan, '--blush', 'Simteq, Head of AI Product', 'A software service that reads invoices with OCR, computer vision and machine learning. When it is unsure, it falls back to a person.', 'Over 500,000 invoices a year.'],
     ['Agents for accounting', FIG.net, '--glass', 'Simteq', 'LLM agents, RAG and APIs that take on parts of general ledger account mapping and the reading of VAT information.', 'Extended the invoice platform.'],
-    ['Accounting automation', FIG.ledger, '--lilac', 'Findroids, a startup', 'An AI accounting product taken from concept to production. He turned customer needs into requirements, OCR features and delivery plans.', 'Led 15+ engineers and data scientists.'],
+    ['Accounting automation', FIG.ledger, '--lilac', 'Findroids, a startup', 'An AI accounting product taken from concept to production. I turned customer needs into requirements, OCR features and delivery plans.', 'Led 15+ engineers and data scientists.'],
     ['ArcSense', FIG.sensor, '--glass', 'Independent, in development', 'A multi-sensor device with built-in decision logic, designed to give an early warning of electrical fires.', 'Patent application filed.'],
-    ['Hospitality analytics', FIG.dash, '--blush', 'Simteq', 'Answers and dashboards for hospitality, built with Copilot Studio, Microsoft Fabric and Power BI.', 'Part of the Fabric data foundations he led.'],
+    ['Hospitality analytics', FIG.dash, '--blush', 'Simteq', 'Answers and dashboards for hospitality, built with Copilot Studio, Microsoft Fabric and Power BI.', 'Part of the Fabric data foundations I led.'],
     ['Return calculation engines', FIG.growth, '--lilac', 'BNY Mellon / Inautix', 'Daily time-weighted return, IRR and Modified Dietz, written from the ground up for investment performance reporting.', 'Built for Albridge Wealth Reporting.']
   ].map(([t, fig, bg, who, p, res]) => `<article><figure style="background:var(${bg})" aria-hidden="true">${fig()}</figure><h3>${t}</h3><p class="by">${who}</p><p>${p}</p><p><b>${res}</b></p></article>`).join('');
-  $('loop').innerHTML = FIG.loop(); $('doorfigs').innerHTML = FIG.scan() + FIG.dash() + FIG.sensor();
+  $('loop').innerHTML = FIG.loop(); $('doorfigs').innerHTML = FIG.scan() + FIG.crystal();
 
   /* ---------- Research ---------- */
   const AREAS = [
@@ -57,8 +57,8 @@ const SKILLS = [
     ['Organic solar cells', FIG.polymer(4), '--glass', 'Conjugated polymers that absorb light and separate charge, including all-polymer cells with more than 7% efficiency.', 'Advanced Materials, 2016', '10.1002/adma.201602298'],
     ['Interface engineering', FIG.levels(), '--lilac', 'Thin interlayers of triazine and phenylquinoline molecules that help charge cross from one layer to the next.', 'Energy & Environmental Science, 2016', '10.1039/c6ee00292g'],
     ['Light-emitting diodes', FIG.oled(), '--glass', 'Deep-blue emitters for solution-processed OLEDs, and later a machine learning model to predict OLED stability.', 'Advanced Optical Materials, 2016', '10.1002/adom.201600217'],
-    ['Quantum simulation', FIG.wave(), '--lilac', 'Density functional theory to explain and predict how molecules behave. He introduced quantum simulation software to the laboratory.', '', ''],
-    ['Impedance spectroscopy', FIG.impedance(), '--blush', 'Reading what happens inside a working cell from its electrical response. He started these measurements, and contact-angle studies, in the group.', '', '']
+    ['Quantum simulation', FIG.wave(), '--lilac', 'Density functional theory to explain and predict how molecules behave. I introduced quantum simulation software to the laboratory.', '', ''],
+    ['Impedance spectroscopy', FIG.impedance(), '--blush', 'Reading what happens inside a working cell from its electrical response. I started these measurements, and contact-angle studies, in the group.', '', '']
   ];
   $('areas').innerHTML = AREAS.map(([t, fig, bg, p, l, d]) => `<article><figure style="background:var(${bg})" aria-hidden="true">${fig}</figure><h3>${t}</h3><p>${p}</p>${d ? `<p><a href="${doi(d)}">${esc(l)}</a></p>` : ''}</article>`).join('') + '<article class="lab"><h3>Laboratory techniques</h3><ul>' + ['Device fabrication', 'High-vacuum and wet processing', 'Transmission and scanning electron microscopy', 'Photoelectron spectroscopy', 'Atomic force microscopy', 'Ellipsometry', 'Contact engineering'].map(t => `<li>${t}</li>`).join('') + '</ul></article>';
 
@@ -101,6 +101,10 @@ const SKILLS = [
   const open = v => { links.classList.toggle('open', v); $('menu').setAttribute('aria-expanded', v); $('menu').textContent = v ? 'Close' : 'Menu'; };
   $('menu').addEventListener('click', () => open(!links.classList.contains('open')));
   links.addEventListener('click', () => open(false)); document.addEventListener('click', e => { if (!bar.contains(e.target)) open(false); }); addEventListener('keydown', e => e.key === 'Escape' && open(false));
+  // On a computer the address opens a new message in Gmail, since many have no mail program set up. Phones open their mail app
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) { for (const a of document.querySelectorAll('.write')) { a.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=gunasekar.analytics@gmail.com'; a.target = '_blank'; a.rel = 'noopener'; } $('other').hidden = false; }
+  // Inside claude.ai a page may only save files through the host. Everywhere else the plain download link does the work
+  if (window.claude?.use) claude.use('downloads').then(async save => { if (!save) return; const a = document.querySelector('a[download]'), data = await (await fetch(a.href)).blob(); a.addEventListener('click', e => { e.preventDefault(); save.save({ filename: a.download, data }).catch(() => {}); }); }).catch(() => {});
   const inView = new Set(), parts = [...document.querySelectorAll('main>section')];
   const spy = new IntersectionObserver(es => { es.forEach(e => inView[e.isIntersecting ? 'add' : 'delete'](e.target)); const at = parts.find(s => inView.has(s)); if (at) for (const a of links.children) a.classList.toggle('now', a.hash === '#' + at.id && at.id !== 'home'); }, { rootMargin: '-40% 0px -55%' });
   parts.forEach(s => spy.observe(s));

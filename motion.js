@@ -22,7 +22,7 @@
   /* ---------- A rail: on larger screens page scrolling moves it sideways, on phones it is a swipe ---------- */
   const rail = (sec, getStops, onMove, onSize = () => {}) => {
     const pin = sec.querySelector('.pin'), view = sec.querySelector('.view'), track = view.firstElementChild, [prev, next] = sec.querySelectorAll('.arrows button');
-    let pinned = false, max = 1, now = -1, stops = [];
+    let pinned = false, max = 1, now = -1, stops = [], aim = null, gliding = 0;
     const want = () => pinned ? clamp((BAR - sec.getBoundingClientRect().top) / max) : clamp(view.scrollLeft / max);
     const paint = p => { now = p; track.style.transform = pinned ? `translate3d(${-p * max}px,0,0)` : ''; prev.disabled = p < .004; next.disabled = p > .996; onMove(p); };
     const size = () => {
@@ -31,16 +31,25 @@
       pinned = !calm && innerWidth > 820 && innerHeight >= 600; sec.style.height = ''; sec.classList.toggle('pinned', pinned);
       onSize(); if (pinned && (pin.scrollHeight > pin.clientHeight + 1 || track.scrollHeight > view.clientHeight + 2)) { pinned = false; sec.classList.remove('pinned'); }
       onSize(); max = Math.max(1, track.offsetWidth - view.clientWidth); if (pinned) { sec.style.height = `${pin.offsetHeight + max}px`; view.scrollLeft = 0; } else if (keep) view.scrollLeft = keep * max;
-      stops = getStops(max); paint(want());
+      stops = getStops(max, pinned); paint(want());
     };
-    const go = p => pinned ? scrollTo({ top: scrollY + sec.getBoundingClientRect().top - BAR + p * max + 1, behavior: calm ? 'auto' : 'smooth' }) : view.scrollTo({ left: p * max, behavior: calm ? 'auto' : 'smooth' });
-    prev.addEventListener('click', () => go(stops.filter(s => s < want() - .012).pop() ?? 0)); next.addEventListener('click', () => go(stops.find(s => s > want() + .012) ?? 1));
+    const halt = () => { cancelAnimationFrame(gliding); aim = null; view.style.scrollSnapType = ''; };
+    const glide = p => {
+      halt(); const from = view.scrollLeft, to = p * max; if (calm) { view.scrollLeft = to; return; }
+      aim = p; view.style.scrollSnapType = 'none'; let t0 = 0;
+      const step = t => { t0 ||= t; const k = Math.min(1, (t - t0) / 420); view.scrollLeft = from + (to - from) * (1 - (1 - k) ** 3); if (k < 1) gliding = requestAnimationFrame(step); else halt(); };
+      gliding = requestAnimationFrame(step);
+    };
+    view.addEventListener('touchstart', halt, { passive: true });
+    const go = p => pinned ? scrollTo({ top: scrollY + sec.getBoundingClientRect().top - BAR + p * max + 1, behavior: calm ? 'auto' : 'smooth' }) : glide(p);
+    prev.addEventListener('click', () => go(stops.filter(s => s < (aim ?? want()) - .012).pop() ?? 0)); next.addEventListener('click', () => go(stops.find(s => s > (aim ?? want()) + .012) ?? 1));
     view.addEventListener('scroll', () => { if (pinned) view.scrollLeft = 0; else paint(want()); }, { passive: true });
     view.addEventListener('focusin', e => { if (!pinned || !e.target.matches(':focus-visible')) return; view.scrollLeft = 0; const r = e.target.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth) go(clamp((r.left + now * max - innerWidth * .3) / max)); });
     view.addEventListener('wheel', e => { if (pinned && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); scrollBy({ top: e.deltaX, behavior: 'instant' }); } }, { passive: false });
     drag(view, d => { if (pinned) scrollBy({ top: -d * 1.15, behavior: 'instant' }); else view.scrollLeft -= d; }, undefined, e => !pinned && e.pointerType !== 'mouse'); // a finger scrolls the row natively
     if (!calm) whileSeen(sec, dt => { if (!pinned) return; const w = want(), n = now + (w - now) * (1 - Math.exp(-dt / 80)); if (Math.abs(w - now) > .00005) paint(Math.abs(w - n) < .0002 ? w : n); });
-    size(); let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(size, 120); }); addEventListener('view', size); document.fonts?.ready.then(size);
+    size(); let t, wide = innerWidth; addEventListener('resize', () => { if (!pinned && innerWidth === wide && wide <= 820) return; wide = innerWidth; clearTimeout(t); t = setTimeout(size, 120); }); // a phone's address bar sliding away is not a new size
+    addEventListener('view', size); document.fonts?.ready.then(size);
     return { go };
   };
 
@@ -48,11 +57,11 @@
   for (const [id, list, shape] of [['research', 'areas', (x, w, f) => 30 + 17 * Math.sin(x * .021 - f) * (.45 + .55 * Math.sin(x * .0042 + 1) ** 2)], ['products', 'built', (x, w, f) => 48 - 34 * (x / w) ** 1.5 + 5 * Math.sin(x * .017 - f) * (1 - x / w * .5)]]) {
     const beam = $(id).querySelector('.beam'), [base, lit] = beam.querySelectorAll('path'), cut = beam.querySelector('rect'), dot = beam.querySelector('circle'), cards = $(list); let p = 0, phase = 0;
     const draw = () => { const w = beam.clientWidth; if (!w) return; let d = ''; for (let x = 0; x <= w + 8; x += 8) d += `${x ? 'L' : 'M'}${x} ${shape(x, w, phase).toFixed(1)}`; base.setAttribute('d', d); lit.setAttribute('d', d); const at = 24 + p * (w - 48); cut.setAttribute('width', at); dot.setAttribute('cx', at); dot.setAttribute('cy', shape(at, w, phase)); };
-    rail($(id), max => [...cards.children].map(c => clamp((c.offsetLeft - cards.firstElementChild.offsetLeft) / max)), v => { p = v; draw(); });
+    rail($(id), (max, pinned) => [...cards.children].map(c => clamp((pinned ? c.offsetLeft - cards.firstElementChild.offsetLeft : c.offsetLeft + (c.offsetWidth - cards.parentElement.clientWidth) / 2) / max)), v => { p = v; draw(); });
     if (!calm) whileSeen(beam, dt => { phase += dt * .0022; draw(); });
   }
 
-  /* ---------- Experience: his GK mark travels along the road ---------- */
+  /* ---------- Experience: the GK mark travels along the road ---------- */
   {
     const list = $('jobs'), items = [...list.children], road = $('road'), me = $('traveller'), lanes = road.querySelectorAll('.lane'), cut = $('roadcut'), H0 = [168, 134, 172, 138, 168, 134, 170, 134];
     let X = [], H = H0, active = -1; const stop = i => (X[i] - X[0]) / (X[X.length - 1] - X[0]);
