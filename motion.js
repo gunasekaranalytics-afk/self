@@ -56,7 +56,7 @@
   /* ---------- Products: the line under the cards fills up as you travel ---------- */
   for (const [id, list, shape] of [['research', 'areas', (x, w, f) => 30 + 17 * Math.sin(x * .021 - f) * (.45 + .55 * Math.sin(x * .0042 + 1) ** 2)], ['products', 'built', (x, w, f) => 48 - 34 * (x / w) ** 1.5 + 5 * Math.sin(x * .017 - f) * (1 - x / w * .5)]]) {
     const beam = $(id).querySelector('.beam'), [base, lit] = beam.querySelectorAll('path'), cut = beam.querySelector('rect'), dot = beam.querySelector('circle'), cards = $(list); let p = 0, phase = 0;
-    const draw = () => { const w = beam.clientWidth; if (!w) return; let d = ''; for (let x = 0; x <= w + 8; x += 8) d += `${x ? 'L' : 'M'}${x} ${shape(x, w, phase).toFixed(1)}`; base.setAttribute('d', d); lit.setAttribute('d', d); const at = 24 + p * (w - 48); cut.setAttribute('width', at); dot.setAttribute('cx', at); dot.setAttribute('cy', shape(at, w, phase)); };
+    const draw = () => { const w = beam.clientWidth; if (!w) return; let d = ''; for (let x = 0; x <= w + 8; x += 8) d += `${x ? 'L' : 'M'}${x} ${shape(x, w, phase).toFixed(1)}`; base.setAttribute('d', d); lit.setAttribute('d', d); const at = 24 + Math.min(1, Math.max(0, p)) * (w - 48); cut.setAttribute('width', at); dot.setAttribute('cx', at); dot.setAttribute('cy', shape(at, w, phase)); };
     rail($(id), (max, pinned) => [...cards.children].map(c => clamp((pinned ? c.offsetLeft - cards.firstElementChild.offsetLeft : c.offsetLeft + (c.offsetWidth - cards.parentElement.clientWidth) / 2) / max)), v => { p = v; draw(); });
     if (!calm) whileSeen(beam, dt => { phase += dt * .0022; draw(); });
   }
@@ -72,7 +72,7 @@
       let d = ''; for (let x = 0; x <= w; x += 10) d += `${x ? 'L' : 'M'}${x} ${yAt(x).toFixed(1)}`; lanes.forEach(l => l.setAttribute('d', d)); items.forEach((li, i) => li.style.setProperty('--y', H[i] + 'px'));
     };
     const move = p => {
-      const x = X[0] + (X[X.length - 1] - X[0]) * p, i = X.reduce((b, v, j) => Math.abs(v - x) < Math.abs(X[b] - x) ? j : b, 0); me.setAttribute('transform', `translate(${x.toFixed(1)} ${(yAt(x) - 4).toFixed(1)})`); cut.setAttribute('width', x);
+      const x = X[0] + (X[X.length - 1] - X[0]) * p, i = X.reduce((b, v, j) => Math.abs(v - x) < Math.abs(X[b] - x) ? j : b, 0); me.setAttribute('transform', `translate(${x.toFixed(1)} ${(yAt(x) - 4).toFixed(1)})`); cut.setAttribute('width', Math.max(0, x));
       if (i !== active) { active = i; items.forEach((li, j) => { li.classList.toggle('now', j === i); li.classList.toggle('past', j < i); }); }
     };
     const r = rail($('experience'), () => items.map((_, i) => stop(i)), move, place);

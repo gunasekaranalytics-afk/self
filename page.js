@@ -182,6 +182,7 @@ const SKILLS = [
       go(d, [{ transform: `translate(${dx}px,${dy}px) scale(.1) rotate(${i % 2 ? 160 : -160}deg)`, opacity: 0 }, { opacity: 1, offset: .25 }, { transform: 'none', opacity: 1 }], { duration: 1250, delay: 640 + (i % 4) * 70, easing: 'cubic-bezier(.12,.75,.2,1)' });
     });
     go($('wires'), [{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 1900 });
+    go($('science'), [{ opacity: 0 }, {}], { duration: 1400, delay: 2500 });
     go($('me'), [{ transform: `translate(-50%,${H}px)` }, { transform: 'translate(-50%,0)' }], { duration: 1050, delay: 2050, easing: 'cubic-bezier(.16,.8,.24,1)' });
     go($('band'), [{ transform: 'translateY(101%)' }, { transform: 'none' }], { duration: 750, delay: 2050, easing: 'cubic-bezier(.16,.8,.24,1)' });
     go(bar, [{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 2500 });
