@@ -74,10 +74,10 @@ const SKILLS = [
   $('filter').innerHTML = topics.map(t => `<button type="button" id="f-${t}" aria-pressed="${t === 'All'}">${t} (${t === 'All' ? PUBS.length : PUBS.filter(p => p.k === t).length})</button>`).join('');
   const list = () => {
     const L = PUBS.filter(p => topic === 'All' || p.k === topic), years = [...new Set(L.map(p => p.y))].sort((a, b) => b - a);
-    const card = p => `<a class="paper k-${p.k}" href="${esc(doi(p.doi))}"><b>${esc(p.t)}</b><span>${esc(p.j)}, ${p.y}</span><span class="cite"><strong>${p.c}</strong> citation${p.c === 1 ? '' : 's'}<em>${p.r}</em></span></a>`;
+    const card = p => `<a class="paper k-${p.k}" href="${esc(doi(p.doi))}"><b>${esc(p.t)}</b><span>${esc(p.j)}, ${p.y}</span><span class="cite"><strong>${p.c}</strong> citation${p.c === 1 ? '' : 's'}<em>Impact factor <i>${p.f}</i></em></span></a>`;
     const rows = topic === 'All' ? [L.filter((_, i) => i % 2 === 0), L.filter((_, i) => i % 2)] : [L];
     $('belts').innerHTML = rows.map(r => `<div class="belt"><div class="run"><div class="set">${r.map(card).join('')}</div></div></div>`).join(''); dispatchEvent(new Event('papers'));
-    $('pubs').innerHTML = years.map(y => `<div class="year"><h3>${y}</h3><ol>${L.filter(p => p.y === y).map(p => `<li><div><a href="${esc(doi(p.doi))}">${esc(p.t)}</a><p>${esc(p.j)}. ${p.r}.</p><p class="by">${esc(p.a).replace('Gunasekar Kumarasamy', '<b>Gunasekar Kumarasamy</b>')}</p></div><span><b>${p.c}</b>citation${p.c === 1 ? '' : 's'}</span></li>`).join('')}</ol></div>`).join('');
+    $('pubs').innerHTML = years.map(y => `<div class="year"><h3>${y}</h3><ol>${L.filter(p => p.y === y).map(p => `<li><div><a href="${esc(doi(p.doi))}">${esc(p.t)}</a><p>${esc(p.j)}. Impact factor ${p.f}.</p><p class="by">${esc(p.a).replace('Gunasekar Kumarasamy', '<b>Gunasekar Kumarasamy</b>')}</p></div><span><b>${p.c}</b>citation${p.c === 1 ? '' : 's'}</span></li>`).join('')}</ol></div>`).join('');
   };
   $('filter').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; topic = b.id.slice(2); for (const x of $('filter').children) x.setAttribute('aria-pressed', x === b); list(); });
   list();
